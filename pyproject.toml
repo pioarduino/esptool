@@ -32,7 +32,8 @@
     dynamic = ["version", "scripts"]
 
     dependencies = [
-        "cryptography>=43.0.0",
+        "cryptography>=46.0.7; platform_system != 'Windows' or platform_machine != 'ARM64'",
+        "cryptography==46.0.3; platform_system == 'Windows' and platform_machine == 'ARM64'",
         "pyserial>=3.3",
         "reedsolo>=1.5.3,<1.8",
         "PyYAML>=5.1",
