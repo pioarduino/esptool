@@ -12,6 +12,7 @@ stages:
   - deploy_docs
   - deploy_development_package
   - canary_post
+  - canary_report
 default:
   interruptible: true
 workflow:
@@ -43,7 +44,7 @@ variables:
   PIP_EXTRA_INDEX_URL: https://dl.espressif.com/pypi
   PIP_NO_CACHE_DIR: "1"
   PYTHON_IMAGE_MIN: python:3.10-bookworm
-  PYTHON_IMAGE_LATEST: python:3.14-trixie
+  PYTHON_IMAGE_LATEST: python:3.15-trixie
   CANARY_IMAGE: ubuntu:24.04
 
 # Shared by host_tests_windows and target_tests_windows (see host_tests.yml / target_tests.yml)
@@ -57,6 +58,10 @@ variables:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - when: on_success
+  # These failures end within seconds and say nothing about the code.
+  retry:
+    max: 1
+    when: [runner_system_failure, scheduler_failure, api_failure]
   before_script:
     - pip install -e .[dev] --prefer-binary
   artifacts:
